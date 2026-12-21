@@ -1,0 +1,22 @@
+# Filament Color Scanner
+
+> Herramienta gratuita y open source (MIT) para medir el color de filamentos de impresión 3D con una foto: marcas el filamento y una referencia blanca, obtienes HEX, RGB y CIELAB, y exportas a JSON o CSV. Todo corre en el navegador, sin cuenta ni servidor. Los colores son estimaciones, no mediciones de espectrofotómetro.
+
+Instrucciones para agentes en AGENTS.md. Mapa del repo en MAPA.md.
+
+## Empezar
+- [AGENTS.md](AGENTS.md): reglas y comandos en una página
+- [MAPA.md](MAPA.md): una línea por carpeta
+- [README.md](README.md): qué es y cómo se usa
+- [MANUAL.md](MANUAL.md): paso a paso para principiantes
+
+## Código
+- [app/color.js](app/color.js): método de color y exportación
+- [app/app.js](app/app.js): interfaz
+- [tools/fcs.py](tools/fcs.py): CLI (mide, compara, valida, convierte, resumen, pieza, prueba)
+- [pieza/patron.py](pieza/patron.py): pieza patrón paramétrica (CadQuery)
+
+## Opcional
+- [docs/PROMPT.md](docs/PROMPT.md): especificación del proyecto
+- [ejemplos/README.md](ejemplos/README.md): foto de ejemplo y su medición
+- [dist/filament-color-scanner.html](dist/filament-color-scanner.html): la app en un solo archivo
