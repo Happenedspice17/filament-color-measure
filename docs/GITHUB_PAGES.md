@@ -17,7 +17,7 @@ GitHub Pages convierte el repo en una página web gratis. Así cualquiera abre l
 6. Espera uno o dos minutos. Arriba de esa misma página aparece *"Your site is live at…"*.
 7. Abre la app en:
 
-   **https://happenedspice17.github.io/filament-color-measure/app/**
+   **https://happenedspice17.github.io/filament-color-measure/**
 
    Fíjate en el **`/app/`** al final: ahí está `index.html`. La dirección sin `/app/` muestra el README como página.
 
