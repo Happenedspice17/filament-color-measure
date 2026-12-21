@@ -132,7 +132,8 @@
   function dibuja() {
     if (!foto) return;
     ctx.putImageData(foto, 0, 0);
-    const lw = Math.max(2, Math.round(lienzo.width / 400));
+    const esc = lienzo.width / (lienzo.getBoundingClientRect().width || lienzo.width); // px de foto por px de pantalla
+    const lw = Math.max(1, Math.round(2 * esc));
     const marca = (z, color, txt, punteado) => {
       if (!z) return;
       ctx.save();
@@ -140,7 +141,7 @@
       ctx.lineWidth = lw; ctx.strokeStyle = color; if (punteado) ctx.setLineDash([lw * 4, lw * 3]);
       ctx.strokeRect(z.x, z.y, z.w, z.h);
       ctx.setLineDash([]);
-      const fs = Math.max(14, Math.round(lienzo.width / 55));
+      const fs = Math.round(13 * esc);
       ctx.font = `700 ${fs}px system-ui, sans-serif`;
       const tw = ctx.measureText(txt).width + fs * 0.6;
       const ty = z.y > fs * 1.6 ? z.y - fs * 1.5 : z.y + z.h + 4;
@@ -329,9 +330,10 @@
     if (accion) { const b = document.createElement("button"); b.type = "button"; b.textContent = accion; b.addEventListener("click", () => { fn(); t.hidden = true; }); t.append(b); }
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.hidden = true; }, accion ? 6000 : 3000);
+    toastTimer = setTimeout(() => { t.hidden = true; }, accion ? 9000 : 3500);
   }
 
+  addEventListener("resize", () => dibuja());
   pinta();
   // para pruebas automáticas
   window.__fcs = { lista: () => lista, zonas: (z) => { zonas = Object.assign(zonas, z); dibuja(); recalcula(); }, actual: () => actual, modo: fijaModo };
