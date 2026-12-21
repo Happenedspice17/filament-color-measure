@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filament Color Scanner</title>
+<meta name="claude:search" content="Herramienta para medir el color de filamentos de impresión 3D con una foto. Subes o tomas una foto, marcas el filamento y una referencia blanca, y obtienes HEX, RGB y CIELAB. Las mediciones se guardan como tarjetas de color y se exportan a JSON o CSV. Parecida a un cuentagotas de color o un colorímetro sencillo.">
+<meta name="description" content="Mide el color de tus filamentos 3D con una foto. Gratis, sin cuenta y sin subir nada.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ff4f00'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:#e9eaec;--card:#fff;--ink:#111214;--mut:#5b6068;--line:#d3d5d9;--acc:#ff4f00;--acc-ink:#fff;--ref:#0a66c2;--warn:#8a4b00;--err:#b3261e;--ok:#11713a;--lienzo:#d9dbdf;--cuadro:#f2f2f2}
+@media(prefers-color-scheme:dark){:root{--bg:#141517;--card:#1d1f22;--ink:#f1f2f4;--mut:#a3a8b0;--line:#30333a;--ref:#5aa7ff;--warn:#ffb35c;--err:#ff8a80;--ok:#7ad79a;--lienzo:#0c0d0f;--cuadro:#25272b}}
+:root[data-theme=light]{--bg:#e9eaec;--card:#fff;--ink:#111214;--mut:#5b6068;--line:#d3d5d9;--ref:#0a66c2;--warn:#8a4b00;--err:#b3261e;--ok:#11713a;--lienzo:#d9dbdf;--cuadro:#f2f2f2}
+:root[data-theme=dark]{--bg:#141517;--card:#1d1f22;--ink:#f1f2f4;--mut:#a3a8b0;--line:#30333a;--ref:#5aa7ff;--warn:#ffb35c;--err:#ff8a80;--ok:#7ad79a;--lienzo:#0c0d0f;--cuadro:#25272b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1{font-size:clamp(22px,4vw,32px);line-height:1.05;margin:0;font-weight:750;letter-spacing:-.01em}
+h2{font-size:20px;margin:0;display:flex;align-items:center;gap:10px}
+.top,main,.pie{max-width:1240px;margin:0 auto;padding:0 16px}
+.top{padding-top:18px;padding-bottom:12px}
+.marca{display:flex;gap:12px;align-items:center}.sub{margin:4px 0 0;color:var(--mut);font-size:15px}
+.medir{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media(max-width:860px){.medir{grid-template-columns:minmax(0,1fr)}}
+.visor,.panel,.coleccion{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.visor{padding:12px}
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px/1 inherit;cursor:pointer;user-select:none;text-decoration:none}
+.btn:hover{border-color:var(--mut)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primario{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.suave{background:transparent}.btn.peligro{color:var(--err)}.btn.peligro.confirma{background:var(--err);color:#fff;border-color:var(--err)}
+.btn.ancho{width:100%}
+:focus-visible{outline:3px solid var(--ref);outline-offset:2px}
+.modo{display:flex;gap:6px;margin-inline-start:auto;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:600 14px/1 inherit;cursor:pointer}
+#modoMuestra.activo{border-color:var(--acc);color:var(--acc)}#modoRef.activo{border-color:var(--ref);color:var(--ref)}
+.lienzo{position:relative;border-radius:10px;overflow:hidden;background:var(--lienzo);min-height:320px;display:grid;place-items:center;touch-action:none}
+.lienzo canvas{display:block;max-width:100%;max-height:70vh;cursor:crosshair}
+.lienzo.vacio canvas{display:none}
+.estado-vacio{display:grid;gap:6px;text-align:center;padding:28px;color:var(--mut);max-width:460px}
+.estado-vacio strong{color:var(--ink);font-size:18px}
+.lienzo:not(.vacio) .estado-vacio{display:none}
+.ayuda{margin:8px 2px 0;color:var(--mut);font-size:14px}
+.panel{padding:14px;display:grid;gap:12px;position:sticky;top:12px}
+@media(max-width:860px){.panel{position:static}}
+.muestra-grande{height:150px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;color:var(--mut);font-weight:600;background:repeating-conic-gradient(var(--cuadro) 0 25%,transparent 0 50%) 0 0/20px 20px}
+.muestra-grande.lleno span{display:none}
+.valores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.valores div{border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.valores dt{font-size:12px;color:var(--mut)}.valores dd{margin:0;font:600 14px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.campo{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:600}
+.campo input,.campo select{min-height:44px;font:16px/1.2 inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 10px}
+.nota{margin:-4px 0 0;font-size:14px;color:var(--mut)}.nota.ok{color:var(--ok)}
+.avisos{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.avisos li{font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line)}
+.avisos .aviso{border-color:var(--warn);color:var(--warn)}.avisos .error{border-color:var(--err);color:var(--err)}.avisos .info{color:var(--mut)}
+.coleccion{margin-top:16px;padding:14px}
+.encabezado{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.acciones{display:flex;flex-wrap:wrap;gap:8px}
+.cuenta{font-size:14px;background:var(--bg);border-radius:999px;padding:2px 10px;color:var(--mut)}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tarjeta{border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;background:var(--card)}
+.tarjeta .sw{height:110px}
+.tarjeta .cuerpo{padding:10px;display:grid;gap:6px}
+.tarjeta input{font:600 16px/1.2 inherit;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px;margin:-4px -6px 0;min-height:36px}
+.tarjeta input:hover,.tarjeta input:focus{border-color:var(--line)}
+.tarjeta .datos{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mut)}
+.tarjeta .datos b{color:var(--ink);font-weight:600}
+.tarjeta .fila{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.tarjeta .borrar{min-height:36px;padding:0 10px;font-size:13px}
+.tarjeta .marca-aviso{color:var(--warn)}
+.lista-vacia{margin:12px auto}
+.coleccion.con-datos .lista-vacia{display:none}
+.pie{color:var(--mut);font-size:14px;padding-top:18px;padding-bottom:28px}.pie a{color:inherit}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);box-shadow:0 6px 24px #0004;z-index:9}
+.toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:8px;min-height:36px;padding:0 10px;font:600 14px inherit;cursor:pointer}
+.copia{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:10;padding:16px}
+.copia div{background:var(--card);color:var(--ink);border-radius:12px;padding:16px;width:min(640px,100%);display:grid;gap:10px}
+.copia textarea{width:100%;height:240px;font:13px ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="marca">
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ff4f00"/><circle cx="16" cy="16" r="6" fill="#fff"/></svg>
+    <div>
+      <h1>Filament Color Scanner</h1>
+      <p class="sub">Mide el color de tus filamentos con una foto. Todo se procesa en tu dispositivo.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="medir" aria-label="Medir">
+    <div class="visor">
+      <div class="barra">
+        <label class="btn primario" for="camara">Tomar foto</label>
+        <input id="camara" type="file" accept="image/*" capture="environment" hidden>
+        <label class="btn" for="archivo">Subir foto</label>
+        <input id="archivo" type="file" accept="image/*" hidden>
+        <div class="modo" role="radiogroup" aria-label="Qué vas a marcar">
+          <button type="button" id="modoMuestra" class="chip activo" role="radio" aria-checked="true">1 · Filamento</button>
+          <button type="button" id="modoRef" class="chip" role="radio" aria-checked="false">2 · Referencia blanca</button>
+        </div>
+      </div>
+      <div id="lienzoCaja" class="lienzo vacio">
+        <canvas id="lienzo" aria-label="Foto. Arrastra para marcar una zona."></canvas>
+        <div id="vacioFoto" class="estado-vacio">
+          <strong>Empieza con una foto</strong>
+          <span>Toma o sube una foto del filamento junto a una hoja blanca. Luego arrastra sobre el filamento para medirlo.</span>
+        </div>
+      </div>
+      <p id="ayuda" class="ayuda">Arrastra sobre la foto para marcar el filamento. Un toque marca un cuadro pequeño.</p>
+    </div>
+
+    <aside class="panel" aria-live="polite">
+      <div id="muestraGrande" class="muestra-grande"><span>Sin medición</span></div>
+      <dl class="valores">
+        <div><dt>HEX</dt><dd id="vHex">—</dd></div>
+        <div><dt>RGB</dt><dd id="vRgb">—</dd></div>
+        <div><dt>CIELAB</dt><dd id="vLab">—</dd></div>
+      </dl>
+      <label class="campo">Referencia
+        <select id="tipoRef">
+          <option value="papel">Hoja blanca de impresora</option>
+          <option value="gris18">Tarjeta gris 18 %</option>
+          <option value="blanco_pla">Pieza en PLA blanco</option>
+        </select>
+      </label>
+      <p id="estadoRef" class="nota">Sin referencia marcada.</p>
+      <ul id="avisos" class="avisos"></ul>
+      <label class="campo">Nombre (opcional)
+        <input id="nombre" type="text" maxlength="80" placeholder="Ej. PLA rojo marca X" autocomplete="off">
+      </label>
+      <button type="button" id="guardar" class="btn primario ancho" disabled>Guardar medición</button>
+    </aside>
+  </section>
+
+  <section class="coleccion" aria-labelledby="tColeccion">
+    <div class="encabezado">
+      <h2 id="tColeccion">Mis mediciones <span id="cuenta" class="cuenta">0</span></h2>
+      <div class="acciones">
+        <button type="button" id="dJson" class="btn">Descargar JSON</button>
+        <button type="button" id="dCsv" class="btn">Descargar CSV</button>
+        <button type="button" id="cJson" class="btn suave">Copiar JSON</button>
+        <button type="button" id="cCsv" class="btn suave">Copiar CSV</button>
+        <label class="btn suave" for="importar">Importar JSON</label>
+        <input id="importar" type="file" accept=".json,application/json" hidden>
+        <button type="button" id="vaciar" class="btn peligro">Vaciar</button>
+      </div>
+    </div>
+    <div id="vacioLista" class="estado-vacio lista-vacia">
+      <strong>Aún no hay mediciones</strong>
+      <span>Cuando guardes una, aparece aquí como tarjeta. Se guardan en este navegador; descárgalas para no perderlas.</span>
+    </div>
+    <div id="tarjetas" class="tarjetas"></div>
+  </section>
+</main>
+
+<footer class="pie">
+  <p>Los colores son <strong>estimaciones digitales</strong> hechas con fotos. Dependen de la luz, la cámara y la pantalla; no son mediciones de espectrofotómetro.</p>
+  <p>Open source · MIT · <a href="https://github.com/Happenedspice17/filament-color-measure">Código en GitHub</a></p>
+</footer>
+
+<div id="aviso" class="toast" role="status" hidden></div>
+
+<script>
+/* Filament Color Scanner · matemática de color (sin dependencias).
+   Funciona en el navegador (window.FCS) y en Node (require) para las pruebas. */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.FCS = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  const toLin = (c) => {
+    c /= 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  };
+  const toGam = (l) => {
+    l = Math.min(1, Math.max(0, l));
+    const c = l <= 0.0031308 ? 12.92 * l : 1.055 * Math.pow(l, 1 / 2.4) - 0.055;
+    return Math.round(c * 255);
+  };
+
+  // Tabla rápida 0..255 → lineal
+  const LIN = new Float64Array(256);
+  for (let i = 0; i < 256; i++) LIN[i] = toLin(i);
+
+  // sRGB lineal → CIELAB (D65, observador 2°)
+  function linToLab(r, g, b) {
+    const X = (0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047;
+    const Y = 0.2126729 * r + 0.7151522 * g + 0.072175 * b;
+    const Z = (0.0193339 * r + 0.119192 * g + 0.9503041 * b) / 1.08883;
+    const f = (t) => (t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116);
+    const fx = f(X), fy = f(Y), fz = f(Z);
+    return { l: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz) };
+  }
+
+  function rgbToLab(rgb) {
+    return linToLab(LIN[rgb.r], LIN[rgb.g], LIN[rgb.b]);
+  }
+
+  // CIELAB → sRGB lineal (para convertir una referencia dada en L*)
+  function labToLin(L, a, b) {
+    const fy = (L + 16) / 116, fx = fy + a / 500, fz = fy - b / 200;
+    const inv = (t) => (t ** 3 > 216 / 24389 ? t ** 3 : (116 * t - 16) / (24389 / 27));
+    const X = inv(fx) * 0.95047, Y = inv(fy), Z = inv(fz) * 1.08883;
+    return [
+      3.2404542 * X - 1.5371385 * Y - 0.4985314 * Z,
+      -0.969266 * X + 1.8760108 * Y + 0.041556 * Z,
+      0.0556434 * X - 0.2040259 * Y + 1.0572252 * Z,
+    ];
+  }
+
+  const hex2 = (n) => n.toString(16).padStart(2, "0").toUpperCase();
+  const toHex = (rgb) => "#" + hex2(rgb.r) + hex2(rgb.g) + hex2(rgb.b);
+  function fromHex(h) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(h).trim());
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+  }
+
+  function median(arr) {
+    if (!arr.length) return NaN;
+    const s = Float64Array.from(arr).sort();
+    const m = s.length >> 1;
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+
+  // Referencias de balance de blancos (color objetivo en Lab)
+  const REFERENCIAS = {
+    papel: { nombre: "Hoja blanca de impresora", lab: [95, 0, 0] },
+    gris18: { nombre: "Tarjeta gris 18 %", lab: [50, 0, 0] },
+    blanco_pla: { nombre: "Pieza en PLA blanco", lab: [93, 0, 0] },
+  };
+
+  /* Analiza los píxeles de una zona.
+     data: Uint8ClampedArray RGBA. idx: índices de píxel (no de byte) dentro de la zona.
+     Devuelve color robusto: descarta píxeles quemados o negros y el 10 % más claro y más oscuro (reflejos y sombras),
+     y toma la mediana por canal en RGB lineal. */
+  function analiza(data, idx, opts) {
+    opts = opts || {};
+    const recorte = opts.recorte ?? 0.1;
+    const n = idx.length;
+    let quemados = 0, negros = 0;
+    const px = [];
+    for (let k = 0; k < n; k++) {
+      const i = idx[k] * 4;
+      const r = data[i], g = data[i + 1], b = data[i + 2];
+      if (r >= 250 || g >= 250 || b >= 250) { quemados++; continue; }
+      if (r <= 4 && g <= 4 && b <= 4) { negros++; continue; }
+      const lr = LIN[r], lg = LIN[g], lb = LIN[b];
+      px.push([lr, lg, lb, 0.2126 * lr + 0.7152 * lg + 0.0722 * lb]);
+    }
+    const res = { total: n, usados: 0, quemados: quemados / Math.max(1, n), negros: negros / Math.max(1, n) };
+    if (px.length < 9) return Object.assign(res, { ok: false });
+    px.sort((p, q) => p[3] - q[3]);
+    const a = Math.floor(px.length * recorte), z = Math.ceil(px.length * (1 - recorte));
+    const sel = px.slice(a, Math.max(a + 1, z));
+    const lin = [0, 1, 2].map((c) => median(sel.map((p) => p[c])));
+    // dispersión: desviación de L* en la zona completa (sin quemados), para avisar de sombras o reflejos
+    const Ls = [];
+    const paso = Math.max(1, Math.floor(px.length / 4000));
+    for (let k = 0; k < px.length; k += paso) Ls.push(linToLab(px[k][0], px[k][1], px[k][2]).l);
+    const mL = median(Ls);
+    const mad = median(Ls.map((v) => Math.abs(v - mL))) * 1.4826;
+    return Object.assign(res, { ok: true, usados: sel.length, lin, dispersionL: mad });
+  }
+
+  /* Ganancias de balance de blancos (von Kries en RGB lineal):
+     el color medido de la referencia se lleva a su valor conocido. */
+  function ganancias(refLin, refLab) {
+    const t = labToLin(refLab[0], refLab[1], refLab[2]);
+    return refLin.map((v, i) => (v > 1e-4 ? t[i] / v : 1));
+  }
+
+  // Construye la medición final a partir del análisis de la muestra y (opcional) de la referencia.
+  function mide(muestra, referencia, refKey) {
+    if (!muestra || !muestra.ok) return null;
+    let lin = muestra.lin.slice();
+    let g = null;
+    if (referencia && referencia.ok) {
+      const ref = REFERENCIAS[refKey] || REFERENCIAS.papel;
+      g = ganancias(referencia.lin, ref.lab);
+      lin = lin.map((v, i) => v * g[i]);
+    }
+    const fuera = lin.some((v) => v > 1.0001);
+    const rgb = { r: toGam(lin[0]), g: toGam(lin[1]), b: toGam(lin[2]) };
+    const lab = linToLab(...lin.map((v) => Math.min(1, Math.max(0, v))));
+    return {
+      rgb, hex: toHex(rgb),
+      lab: { l: +lab.l.toFixed(1), a: +lab.a.toFixed(1), b: +lab.b.toFixed(1) },
+      balance: g ? { referencia: refKey, ganancias: g.map((v) => +v.toFixed(4)) } : null,
+      fueraDeRango: fuera,
+    };
+  }
+
+  // Avisos legibles para la persona
+  function avisos(muestra, referencia, med, refKey) {
+    const out = [];
+    if (!muestra || !muestra.ok) { out.push({ nivel: "error", texto: "La zona es muy chica o está toda quemada o negra. Selecciona más superficie del filamento." }); return out; }
+    if (muestra.total < 150) out.push({ nivel: "aviso", texto: "Zona pequeña: selecciona un área más grande para un resultado más estable." });
+    if (muestra.quemados > 0.03) out.push({ nivel: "aviso", texto: `Hay reflejos o zonas quemadas (${Math.round(muestra.quemados * 100)} %). Se descartaron, pero conviene evitar la luz directa.` });
+    if (muestra.dispersionL > 6) out.push({ nivel: "aviso", texto: "El color no es parejo en la zona: puede haber sombra, brillo o textura. Elige una parte plana y bien iluminada." });
+    if (!referencia) out.push({ nivel: "info", texto: "Sin referencia blanca: el color depende de la luz y de la cámara. Marca una hoja blanca o tarjeta gris para corregirlo." });
+    if (referencia) {
+      if (!referencia.ok) out.push({ nivel: "error", texto: "La referencia está quemada o vacía. Baja la luz o mueve la zona de referencia." });
+      else {
+        if (referencia.quemados > 0.02) out.push({ nivel: "aviso", texto: "La referencia tiene píxeles quemados: la foto está sobreexpuesta y el balance puede fallar." });
+        if (referencia.dispersionL > 4) out.push({ nivel: "aviso", texto: "La referencia no está pareja (sombra o brillo). Busca una zona uniforme." });
+        const rl = linToLab(...referencia.lin);
+        const croma = Math.hypot(rl.a, rl.b);
+        if (croma > 12) out.push({ nivel: "info", texto: "La referencia salió con mucho tinte: la luz es muy cálida o fría. Se corrigió, pero una luz neutra da mejores resultados." });
+        if (rl.l < 35 && refKey !== "gris18") out.push({ nivel: "aviso", texto: "La referencia se ve oscura para ser blanca. ¿Elegiste el tipo de referencia correcto?" });
+      }
+    }
+    if (med && med.fueraDeRango) out.push({ nivel: "aviso", texto: "La muestra salió más clara que la referencia: el resultado se recortó. Revisa que la referencia sea la parte más clara." });
+    return out;
+  }
+
+  // ---------- exportación ----------
+  const COLS = ["Nombre", "HEX", "R", "G", "B", "L", "a", "b", "Fecha"];
+  const csvCampo = (v) => {
+    let s = v == null ? "" : String(v);
+    if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s; // evita fórmulas en Excel (solo texto)
+    return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  function aCSV(meds) {
+    const filas = [COLS.join(",")];
+    for (const m of meds) {
+      filas.push([m.name, m.hex, m.rgb.r, m.rgb.g, m.rgb.b, m.lab?.l ?? "", m.lab?.a ?? "", m.lab?.b ?? "", m.date].map(csvCampo).join(","));
+    }
+    return "\uFEFF" + filas.join("\r\n") + "\r\n"; // BOM para que Excel lea acentos
+  }
+  function aJSON(meds, version) {
+    return JSON.stringify({
+      project: "Filament Color Scanner",
+      version: version || "1.0.0",
+      exported: new Date().toISOString(),
+      note: "Estimaciones digitales a partir de fotos; no son mediciones espectrofotométricas.",
+      measurements: meds.map((m) => ({
+        name: m.name, hex: m.hex, rgb: m.rgb, lab: m.lab, date: m.date,
+        time: m.time, whiteBalance: m.balance, warnings: (m.avisos || []).map((a) => a.texto),
+      })),
+    }, null, 2);
+  }
+  // Lee un JSON exportado (para importar o validar). Devuelve lista o lanza Error.
+  function deJSON(texto) {
+    const d = JSON.parse(texto);
+    const lista = Array.isArray(d) ? d : d.measurements;
+    if (!Array.isArray(lista)) throw new Error("El archivo no tiene una lista 'measurements'.");
+    return lista.map((m, i) => {
+      const rgb = m.rgb && Number.isInteger(m.rgb.r) ? m.rgb : fromHex(m.hex);
+      if (!rgb) throw new Error(`Medición ${i + 1}: falta HEX o RGB válido.`);
+      const lab = m.lab && m.lab.l != null ? m.lab : (() => { const x = rgbToLab(rgb); return { l: +x.l.toFixed(1), a: +x.a.toFixed(1), b: +x.b.toFixed(1) }; })();
+      return { name: String(m.name ?? ""), hex: toHex(rgb), rgb, lab, date: String(m.date ?? ""), time: m.time, balance: m.whiteBalance ?? null, avisos: (m.warnings || []).map((t) => ({ texto: String(t) })) };
+    });
+  }
+
+  return { toLin, toGam, LIN, linToLab, labToLin, rgbToLab, toHex, fromHex, median, REFERENCIAS, analiza, ganancias, mide, avisos, aCSV, aJSON, deJSON, COLS };
+});
+</script>
+<script>
+/* Filament Color Scanner · interfaz. Sin dependencias; usa window.FCS (color.js). */
+{
+  const F = window.FCS;
+  const $ = (id) => document.getElementById(id);
+  const VERSION = "1.0.0";
+  const CLAVE = "fcs:v1:mediciones";
+  const MAX_LADO = 1600;      // px: la foto se reduce a esto para trabajar rápido
+  const MAX_MUESTRAS = 40000; // píxeles leídos por zona como máximo
+
+  const lienzo = $("lienzo"), ctx = lienzo.getContext("2d", { willReadFrequently: true });
+  let foto = null;       // ImageData de la foto reducida
+  let zonas = { muestra: null, ref: null }; // {x,y,w,h} en px de la foto
+  let modo = "muestra";
+  let actual = null;     // medición mostrada en el panel
+  let lista = carga();
+  let quitado = null;    // para deshacer un borrado
+  let pocaRes = false;   // foto de menos de 600 px
+
+  // ---------- almacenamiento local (puede no existir) ----------
+  function carga() {
+    try { const t = localStorage.getItem(CLAVE); return t ? JSON.parse(t) : []; } catch { return []; }
+  }
+  function guarda() {
+    try { localStorage.setItem(CLAVE, JSON.stringify(lista)); return true; } catch { return false; }
+  }
+
+  // ---------- capacidades del entorno (Claude Artifact) ----------
+  let descargas = null;
+  const enArtifact = !!(window.claude && typeof window.claude.use === "function");
+  if (enArtifact) window.claude.use("downloads").then((d) => { descargas = d; }).catch(() => {});
+
+  // ---------- foto ----------
+  async function abreFoto(file) {
+    if (!file) return;
+    let bmp;
+    try {
+      bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    } catch {
+      bmp = await new Promise((ok, mal) => {
+        const img = new Image();
+        img.onerror = () => mal(new Error("No se pudo abrir la imagen"));
+        const u = URL.createObjectURL(file);
+        img.onload = () => { URL.revokeObjectURL(u); ok(img); };
+        img.src = u;
+      }).catch(() => null);
+    }
+    if (!bmp) { toast("No se pudo abrir esa imagen. Prueba con JPG o PNG."); return; }
+    const w0 = bmp.width, h0 = bmp.height;
+    const k = Math.min(1, MAX_LADO / Math.max(w0, h0));
+    lienzo.width = Math.round(w0 * k);
+    lienzo.height = Math.round(h0 * k);
+    ctx.drawImage(bmp, 0, 0, lienzo.width, lienzo.height);
+    foto = ctx.getImageData(0, 0, lienzo.width, lienzo.height);
+    zonas = { muestra: null, ref: null };
+    $("lienzoCaja").classList.remove("vacio");
+    fijaModo("muestra");
+    pocaRes = Math.max(w0, h0) < 600;
+    $("ayuda").textContent = "Paso 1: arrastra sobre el filamento. Paso 2: marca la hoja blanca para corregir la luz.";
+    dibuja(); recalcula();
+  }
+  $("camara").addEventListener("change", (e) => { abreFoto(e.target.files[0]); e.target.value = ""; });
+  $("archivo").addEventListener("change", (e) => { abreFoto(e.target.files[0]); e.target.value = ""; });
+  // soltar archivos sobre el visor
+  const caja = $("lienzoCaja");
+  caja.addEventListener("dragover", (e) => e.preventDefault());
+  caja.addEventListener("drop", (e) => { e.preventDefault(); const f = [...e.dataTransfer.files].find((x) => x.type.startsWith("image/")); if (f) abreFoto(f); });
+
+  // ---------- modo ----------
+  function fijaModo(m) {
+    modo = m;
+    for (const [id, v] of [["modoMuestra", "muestra"], ["modoRef", "ref"]]) {
+      $(id).classList.toggle("activo", v === m);
+      $(id).setAttribute("aria-checked", String(v === m));
+    }
+  }
+  $("modoMuestra").addEventListener("click", () => fijaModo("muestra"));
+  $("modoRef").addEventListener("click", () => fijaModo("ref"));
+  $("tipoRef").addEventListener("change", recalcula);
+
+  // ---------- marcar zonas con el dedo o el mouse ----------
+  let arrastre = null;
+  const aFoto = (e) => {
+    const r = lienzo.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (lienzo.width / r.width), y: (e.clientY - r.top) * (lienzo.height / r.height) };
+  };
+  lienzo.addEventListener("pointerdown", (e) => {
+    if (!foto) return;
+    lienzo.setPointerCapture(e.pointerId);
+    arrastre = { a: aFoto(e), b: aFoto(e) };
+  });
+  lienzo.addEventListener("pointermove", (e) => {
+    if (!arrastre) return;
+    arrastre.b = aFoto(e);
+    zonas[modo] = rect(arrastre.a, arrastre.b);
+    dibuja();
+  });
+  const suelta = () => {
+    if (!arrastre) return;
+    let z = rect(arrastre.a, arrastre.b);
+    if (z.w < 8 || z.h < 8) { // un toque: cuadro de 6 % del lado menor
+      const s = Math.max(12, Math.round(Math.min(lienzo.width, lienzo.height) * 0.06));
+      z = limita({ x: arrastre.a.x - s / 2, y: arrastre.a.y - s / 2, w: s, h: s });
+    }
+    zonas[modo] = z;
+    arrastre = null;
+    if (modo === "muestra" && !zonas.ref) $("ayuda").textContent = "Ahora toca «2 · Referencia blanca» y marca la hoja blanca para corregir la luz (opcional, pero recomendado).";
+    dibuja(); recalcula();
+  };
+  lienzo.addEventListener("pointerup", suelta);
+  lienzo.addEventListener("pointercancel", suelta);
+
+  function rect(a, b) {
+    return limita({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) });
+  }
+  function limita(z) {
+    const x = Math.max(0, Math.min(lienzo.width - 1, Math.round(z.x)));
+    const y = Math.max(0, Math.min(lienzo.height - 1, Math.round(z.y)));
+    return { x, y, w: Math.max(1, Math.min(lienzo.width - x, Math.round(z.w))), h: Math.max(1, Math.min(lienzo.height - y, Math.round(z.h))) };
+  }
+
+  function dibuja() {
+    if (!foto) return;
+    ctx.putImageData(foto, 0, 0);
+    const lw = Math.max(2, Math.round(lienzo.width / 400));
+    const marca = (z, color, txt, punteado) => {
+      if (!z) return;
+      ctx.save();
+      ctx.lineWidth = lw * 2; ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.strokeRect(z.x, z.y, z.w, z.h);
+      ctx.lineWidth = lw; ctx.strokeStyle = color; if (punteado) ctx.setLineDash([lw * 4, lw * 3]);
+      ctx.strokeRect(z.x, z.y, z.w, z.h);
+      ctx.setLineDash([]);
+      const fs = Math.max(14, Math.round(lienzo.width / 55));
+      ctx.font = `700 ${fs}px system-ui, sans-serif`;
+      const tw = ctx.measureText(txt).width + fs * 0.6;
+      const ty = z.y > fs * 1.6 ? z.y - fs * 1.5 : z.y + z.h + 4;
+      ctx.fillStyle = color; ctx.fillRect(z.x, ty, tw, fs * 1.4);
+      ctx.fillStyle = "#fff"; ctx.fillText(txt, z.x + fs * 0.3, ty + fs * 1.05);
+      ctx.restore();
+    };
+    marca(zonas.ref, "#0a66c2", "Referencia", true);
+    marca(zonas.muestra, "#ff4f00", "Filamento", false);
+  }
+
+  function indices(z) {
+    const area = z.w * z.h;
+    const paso = Math.max(1, Math.ceil(Math.sqrt(area / MAX_MUESTRAS)));
+    const out = [];
+    for (let y = z.y; y < z.y + z.h; y += paso) for (let x = z.x; x < z.x + z.w; x += paso) out.push(y * foto.width + x);
+    return out;
+  }
+
+  // ---------- medir ----------
+  function recalcula() {
+    const ar = foto && zonas.ref ? F.analiza(foto.data, indices(zonas.ref)) : null;
+    if (!foto || !zonas.muestra) { muestraPanel(null, []); actualizaRef(ar); return; }
+    const am = F.analiza(foto.data, indices(zonas.muestra));
+    const key = $("tipoRef").value;
+    const med = F.mide(am, ar && ar.ok ? ar : null, key);
+    const av = F.avisos(am, ar, med, key);
+    if (pocaRes) av.push({ nivel: "aviso", texto: "La foto tiene poca resolución (menos de 600 px); usa una más grande si puedes." });
+    actualizaRef(ar);
+    actual = med ? Object.assign(med, { avisos: av, pixeles: am.usados }) : null;
+    muestraPanel(actual, av);
+  }
+
+  function actualizaRef(ar) {
+    const n = $("estadoRef");
+    if (!zonas.ref) { n.textContent = "Sin referencia marcada: el color no se corrige por la luz."; n.className = "nota"; return; }
+    n.textContent = ar && ar.ok ? "Referencia marcada: la luz se corrige con ella." : "La referencia no sirve (quemada o vacía).";
+    n.className = ar && ar.ok ? "nota ok" : "nota";
+  }
+
+  function muestraPanel(m, av) {
+    const g = $("muestraGrande");
+    if (!m) {
+      g.style.background = ""; g.classList.remove("lleno");
+      $("vHex").textContent = "—"; $("vRgb").textContent = "—"; $("vLab").textContent = "—";
+      $("guardar").disabled = true;
+    } else {
+      g.style.background = m.hex; g.classList.add("lleno");
+      $("vHex").textContent = m.hex;
+      $("vRgb").textContent = `${m.rgb.r}, ${m.rgb.g}, ${m.rgb.b}`;
+      $("vLab").textContent = `${m.lab.l}, ${m.lab.a}, ${m.lab.b}`;
+      $("guardar").disabled = false;
+    }
+    const ul = $("avisos");
+    ul.replaceChildren(...(av || []).map((a) => { const li = document.createElement("li"); li.className = a.nivel; li.textContent = a.texto; return li; }));
+  }
+
+  // ---------- colección ----------
+  const hoy = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  $("guardar").addEventListener("click", () => {
+    if (!actual) return;
+    const nombre = $("nombre").value.trim() || `Color ${lista.length + 1}`;
+    lista.unshift({
+      id: nuevoId(), name: nombre, hex: actual.hex, rgb: actual.rgb, lab: actual.lab,
+      date: hoy(), time: new Date().toISOString(), balance: actual.balance,
+      avisos: actual.avisos.filter((a) => a.nivel !== "info").map((a) => ({ nivel: a.nivel, texto: a.texto })),
+    });
+    const ok = guarda();
+    $("nombre").value = "";
+    pinta();
+    toast(ok ? `Guardado: ${nombre}` : `Guardado en esta pestaña. Este navegador no deja guardar: descarga tus datos antes de cerrar.`);
+  });
+
+  function pinta() {
+    $("cuenta").textContent = lista.length;
+    document.querySelector(".coleccion").classList.toggle("con-datos", lista.length > 0);
+    for (const id of ["dJson", "dCsv", "cJson", "cCsv", "vaciar"]) $(id).disabled = lista.length === 0;
+    const cont = $("tarjetas");
+    cont.replaceChildren(...lista.map(tarjeta));
+  }
+
+  function tarjeta(m) {
+    const el = document.createElement("article");
+    el.className = "tarjeta";
+    const sw = document.createElement("div"); sw.className = "sw"; sw.style.background = m.hex;
+    const cuerpo = document.createElement("div"); cuerpo.className = "cuerpo";
+    const inp = document.createElement("input");
+    inp.value = m.name; inp.setAttribute("aria-label", "Nombre del color");
+    inp.addEventListener("change", () => { m.name = inp.value.trim() || m.name; inp.value = m.name; guarda(); });
+    const datos = document.createElement("div"); datos.className = "datos";
+    const linea = (k, v) => { const d = document.createElement("div"); const b = document.createElement("b"); b.textContent = k + " "; d.append(b, v); return d; };
+    datos.append(linea("HEX", m.hex), linea("RGB", `${m.rgb.r}, ${m.rgb.g}, ${m.rgb.b}`), linea("Lab", m.lab ? `${m.lab.l}, ${m.lab.a}, ${m.lab.b}` : "—"));
+    const fila = document.createElement("div"); fila.className = "fila";
+    const fecha = document.createElement("span");
+    fecha.textContent = m.date + (m.balance ? " · con referencia" : " · sin referencia");
+    if (m.avisos && m.avisos.length) { const w = document.createElement("span"); w.className = "marca-aviso"; w.textContent = " · con avisos"; w.title = m.avisos.map((a) => a.texto).join("\n"); fecha.append(w); }
+    const borrar = document.createElement("button"); borrar.type = "button"; borrar.className = "btn suave borrar"; borrar.textContent = "Eliminar";
+    borrar.addEventListener("click", () => {
+      const i = lista.indexOf(m);
+      if (i < 0) return;
+      quitado = { m, i };
+      lista.splice(i, 1); guarda(); pinta();
+      toast(`Eliminado: ${m.name}`, "Deshacer", () => { if (quitado) { lista.splice(quitado.i, 0, quitado.m); quitado = null; guarda(); pinta(); } });
+    });
+    fila.append(fecha, borrar);
+    cuerpo.append(inp, datos, fila);
+    el.append(sw, cuerpo);
+    return el;
+  }
+
+  // ---------- exportar ----------
+  const nombreArchivo = (ext) => `colores-filamento-${hoy()}.${ext}`;
+  async function descarga(texto, ext, mime) {
+    if (enArtifact) {
+      if (descargas) {
+        try { await descargas.save({ filename: nombreArchivo(ext), data: texto }); toast("Archivo descargado"); return; }
+        catch (e) { if (e && e.code === "declined") return; }
+      }
+      copiaManual(texto, ext.toUpperCase()); // aquí el visor no deja descargar
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([texto], { type: mime }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: nombreArchivo(ext) });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast("Archivo descargado");
+  }
+  async function copia(texto, que) {
+    try { await navigator.clipboard.writeText(texto); toast(`${que} copiado. Pégalo en un archivo o en tu hoja de cálculo.`); }
+    catch { copiaManual(texto, que); }
+  }
+  function copiaManual(texto, que) {
+    const capa = document.createElement("div"); capa.className = "copia";
+    const caja = document.createElement("div");
+    const t = document.createElement("strong"); t.textContent = `Tu ${que}`;
+    const p = document.createElement("span"); p.textContent = "Aquí no se puede descargar. Copia el texto y guárdalo en un archivo (por ejemplo, en Notas o en un .txt).";
+    const ta = document.createElement("textarea"); ta.value = texto; ta.readOnly = true;
+    const b = document.createElement("button"); b.className = "btn primario"; b.textContent = "Cerrar";
+    b.addEventListener("click", () => capa.remove());
+    caja.append(t, p, ta, b); capa.append(caja); document.body.append(capa);
+    ta.focus(); ta.select();
+  }
+  $("dJson").addEventListener("click", () => descarga(F.aJSON(lista, VERSION), "json", "application/json"));
+  $("dCsv").addEventListener("click", () => descarga(F.aCSV(lista), "csv", "text/csv;charset=utf-8"));
+  $("cJson").addEventListener("click", () => copia(F.aJSON(lista, VERSION), "JSON"));
+  $("cCsv").addEventListener("click", () => copia(F.aCSV(lista).replace(/^\uFEFF/, ""), "CSV"));
+
+  // ---------- importar ----------
+  $("importar").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    try {
+      const nuevas = F.deJSON(await f.text());
+      const llave = (m) => [m.name, m.hex, m.date, m.time || ""].join("|");
+      const ya = new Set(lista.map(llave));
+      let n = 0;
+      for (const m of nuevas) if (!ya.has(llave(m))) { ya.add(llave(m)); lista.push(Object.assign({ id: nuevoId() }, m)); n++; }
+      guarda(); pinta();
+      toast(`Importadas ${n} mediciones` + (nuevas.length > n ? ` (${nuevas.length - n} ya estaban)` : ""));
+    } catch (err) { toast("No se pudo importar: " + err.message); }
+  });
+
+  // ---------- vaciar (dos pasos, sin ventanas del navegador) ----------
+  let vaciarTimer = null;
+  $("vaciar").addEventListener("click", (e) => {
+    const b = e.currentTarget;
+    if (!b.classList.contains("confirma")) {
+      b.classList.add("confirma"); b.textContent = "¿Seguro? Toca otra vez";
+      vaciarTimer = setTimeout(() => { b.classList.remove("confirma"); b.textContent = "Vaciar"; }, 4000);
+      return;
+    }
+    clearTimeout(vaciarTimer);
+    const respaldo = lista.slice();
+    lista = []; guarda(); pinta();
+    b.classList.remove("confirma"); b.textContent = "Vaciar";
+    toast("Colección vaciada", "Deshacer", () => { lista = respaldo; guarda(); pinta(); });
+  });
+
+  // ---------- aviso flotante ----------
+  let toastTimer = null;
+  function toast(texto, accion, fn) {
+    const t = $("aviso");
+    t.replaceChildren(document.createTextNode(texto));
+    if (accion) { const b = document.createElement("button"); b.type = "button"; b.textContent = accion; b.addEventListener("click", () => { fn(); t.hidden = true; }); t.append(b); }
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, accion ? 6000 : 3000);
+  }
+
+  pinta();
+  // para pruebas automáticas
+  window.__fcs = { lista: () => lista, zonas: (z) => { zonas = Object.assign(zonas, z); dibuja(); recalcula(); }, actual: () => actual, modo: fijaModo };
+}
+</script>
+</body>
+</html>

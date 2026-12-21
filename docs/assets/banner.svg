@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Filament Color Scanner: mide el color de tus filamentos 3D con una foto">
+  <defs>
+    <radialGradient id="brillo" cx="0.12" cy="0.2" r="0.9">
+      <stop offset="0" stop-color="#ff4f00" stop-opacity="0.18"/>
+      <stop offset="0.55" stop-color="#ff4f00" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="sombra" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="320" rx="24" fill="#141517"/>
+  <rect width="1280" height="320" rx="24" fill="url(#brillo)"/>
+
+  <!-- rejilla sutil -->
+  <g stroke="#ffffff" stroke-opacity="0.04" stroke-width="1">
+    <path d="M760 0v320M820 0v320M880 0v320M940 0v320M1000 0v320M1060 0v320M1120 0v320M1180 0v320M1240 0v320"/>
+    <path d="M740 40h540M740 100h540M740 160h540M740 220h540M740 280h540"/>
+  </g>
+
+  <!-- logo -->
+  <circle cx="118" cy="122" r="46" fill="#ff4f00"/>
+  <circle cx="118" cy="122" r="19" fill="#ffffff"/>
+
+  <text x="190" y="118" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="58" font-weight="700" fill="#f4f5f7" letter-spacing="-1">Filament Color Scanner</text>
+  <text x="192" y="160" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="25" fill="#a3a8b0">Mide el color de tus filamentos 3D con una foto.</text>
+  <text x="193" y="191" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#ff7a3d" letter-spacing="0.5">GRATIS · SIN CUENTA · SIN INTERNET · OPEN SOURCE</text>
+
+  <!-- fila de muestras de filamento -->
+  <g font-family="Consolas, Menlo, monospace" font-size="14" fill="#a3a8b0" text-anchor="middle" filter="url(#sombra)">
+    <rect x="72"  y="214" width="64" height="64" rx="12" fill="#E8E8E3"/>
+    <rect x="152" y="214" width="64" height="64" rx="12" fill="#1C1C1E"/>
+    <rect x="232" y="214" width="64" height="64" rx="12" fill="#C8242B"/>
+    <rect x="312" y="214" width="64" height="64" rx="12" fill="#FF6A13"/>
+    <rect x="392" y="214" width="64" height="64" rx="12" fill="#F2C318"/>
+    <rect x="472" y="214" width="64" height="64" rx="12" fill="#2E9E4F"/>
+    <rect x="552" y="214" width="64" height="64" rx="12" fill="#0A7F6E"/>
+    <rect x="632" y="214" width="64" height="64" rx="12" fill="#2878C8"/>
+    <rect x="712" y="214" width="64" height="64" rx="12" fill="#6A3FA0"/>
+    <rect x="792" y="214" width="64" height="64" rx="12" fill="#D9559B"/>
+    <rect x="872" y="214" width="64" height="64" rx="12" fill="#8A8D91"/>
+  </g>
+  <g font-family="Consolas, Menlo, monospace" font-size="13" fill="#6f747c" text-anchor="middle">
+    <text x="104" y="300">E8E8E3</text><text x="184" y="300">1C1C1E</text><text x="264" y="300">C8242B</text>
+    <text x="344" y="300">FF6A13</text><text x="424" y="300">F2C318</text><text x="504" y="300">2E9E4F</text>
+    <text x="584" y="300">0A7F6E</text><text x="664" y="300">2878C8</text><text x="744" y="300">6A3FA0</text>
+    <text x="824" y="300">D9559B</text><text x="904" y="300">8A8D91</text>
+  </g>
+
+  <!-- visor: zona marcada sobre una muestra -->
+  <g transform="translate(1000 70)">
+    <rect x="0" y="0" width="220" height="180" rx="14" fill="#1d1f22" stroke="#30333a"/>
+    <rect x="22" y="26" width="96" height="96" rx="10" fill="#2878C8"/>
+    <rect x="138" y="26" width="60" height="128" rx="6" fill="#f2f2ee"/>
+    <rect x="36" y="40" width="68" height="68" fill="none" stroke="#ff4f00" stroke-width="3"/>
+    <rect x="146" y="40" width="44" height="100" fill="none" stroke="#5aa7ff" stroke-width="2.5" stroke-dasharray="8 6"/>
+    <text x="22" y="148" font-family="Consolas, Menlo, monospace" font-size="15" fill="#f4f5f7">#2878C8</text>
+    <text x="22" y="168" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#a3a8b0">L 49.6 · a 4.6 · b −48.3</text>
+  </g>
+</svg>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filament Color Scanner</title>
+<meta name="claude:search" content="Herramienta para medir el color de filamentos de impresión 3D con una foto. Subes o tomas una foto, marcas el filamento y una referencia blanca, y obtienes HEX, RGB y CIELAB. Las mediciones se guardan como tarjetas de color y se exportan a JSON o CSV. Parecida a un cuentagotas de color o un colorímetro sencillo.">
+<meta name="description" content="Mide el color de tus filamentos 3D con una foto. Gratis, sin cuenta y sin subir nada.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ff4f00'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="marca">
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ff4f00"/><circle cx="16" cy="16" r="6" fill="#fff"/></svg>
+    <div>
+      <h1>Filament Color Scanner</h1>
+      <p class="sub">Mide el color de tus filamentos con una foto. Todo se procesa en tu dispositivo.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="medir" aria-label="Medir">
+    <div class="visor">
+      <div class="barra">
+        <label class="btn primario" for="camara">Tomar foto</label>
+        <input id="camara" type="file" accept="image/*" capture="environment" hidden>
+        <label class="btn" for="archivo">Subir foto</label>
+        <input id="archivo" type="file" accept="image/*" hidden>
+        <div class="modo" role="radiogroup" aria-label="Qué vas a marcar">
+          <button type="button" id="modoMuestra" class="chip activo" role="radio" aria-checked="true">1 · Filamento</button>
+          <button type="button" id="modoRef" class="chip" role="radio" aria-checked="false">2 · Referencia blanca</button>
+        </div>
+      </div>
+      <div id="lienzoCaja" class="lienzo vacio">
+        <canvas id="lienzo" aria-label="Foto. Arrastra para marcar una zona."></canvas>
+        <div id="vacioFoto" class="estado-vacio">
+          <strong>Empieza con una foto</strong>
+          <span>Toma o sube una foto del filamento junto a una hoja blanca. Luego arrastra sobre el filamento para medirlo.</span>
+        </div>
+      </div>
+      <p id="ayuda" class="ayuda">Arrastra sobre la foto para marcar el filamento. Un toque marca un cuadro pequeño.</p>
+    </div>
+
+    <aside class="panel" aria-live="polite">
+      <div id="muestraGrande" class="muestra-grande"><span>Sin medición</span></div>
+      <dl class="valores">
+        <div><dt>HEX</dt><dd id="vHex">—</dd></div>
+        <div><dt>RGB</dt><dd id="vRgb">—</dd></div>
+        <div><dt>CIELAB</dt><dd id="vLab">—</dd></div>
+      </dl>
+      <label class="campo">Referencia
+        <select id="tipoRef">
+          <option value="papel">Hoja blanca de impresora</option>
+          <option value="gris18">Tarjeta gris 18 %</option>
+          <option value="blanco_pla">Pieza en PLA blanco</option>
+        </select>
+      </label>
+      <p id="estadoRef" class="nota">Sin referencia marcada.</p>
+      <ul id="avisos" class="avisos"></ul>
+      <label class="campo">Nombre (opcional)
+        <input id="nombre" type="text" maxlength="80" placeholder="Ej. PLA rojo marca X" autocomplete="off">
+      </label>
+      <button type="button" id="guardar" class="btn primario ancho" disabled>Guardar medición</button>
+    </aside>
+  </section>
+
+  <section class="coleccion" aria-labelledby="tColeccion">
+    <div class="encabezado">
+      <h2 id="tColeccion">Mis mediciones <span id="cuenta" class="cuenta">0</span></h2>
+      <div class="acciones">
+        <button type="button" id="dJson" class="btn">Descargar JSON</button>
+        <button type="button" id="dCsv" class="btn">Descargar CSV</button>
+        <button type="button" id="cJson" class="btn suave">Copiar JSON</button>
+        <button type="button" id="cCsv" class="btn suave">Copiar CSV</button>
+        <label class="btn suave" for="importar">Importar JSON</label>
+        <input id="importar" type="file" accept=".json,application/json" hidden>
+        <button type="button" id="vaciar" class="btn peligro">Vaciar</button>
+      </div>
+    </div>
+    <div id="vacioLista" class="estado-vacio lista-vacia">
+      <strong>Aún no hay mediciones</strong>
+      <span>Cuando guardes una, aparece aquí como tarjeta. Se guardan en este navegador; descárgalas para no perderlas.</span>
+    </div>
+    <div id="tarjetas" class="tarjetas"></div>
+  </section>
+</main>
+
+<footer class="pie">
+  <p>Los colores son <strong>estimaciones digitales</strong> hechas con fotos. Dependen de la luz, la cámara y la pantalla; no son mediciones de espectrofotómetro.</p>
+  <p>Open source · MIT · <a href="https://github.com/Happenedspice17/filament-color-measure">Código en GitHub</a></p>
+</footer>
+
+<div id="aviso" class="toast" role="status" hidden></div>
+
+<script src="color.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

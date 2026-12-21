@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pruebas JS (color.js)
+        run: node tests/color.test.js
+      - name: Sintaxis de la app
+        run: node --check app/app.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install pillow
+      - name: Pruebas CLI
+        run: python3 tools/fcs.py prueba
+      - name: Valida ejemplos
+        run: |
+          python3 tools/fcs.py valida ejemplos/mediciones_ejemplo.json
+          python3 tools/fcs.py valida ejemplos/mediciones_ejemplo.csv
+      - name: App y CLI dan lo mismo
+        run: python3 tests/cruzado.py
+      - name: Versión de un archivo al día
+        run: python3 tools/empaqueta.py --revisa

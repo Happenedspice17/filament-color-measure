@@ -1,0 +1,6 @@
+# CLI (tools/fcs.py mide, tools/foto_ejemplo.py, tests/cruzado.py)
+pillow
+# Solo para rehacer la pieza (tools/fcs.py pieza):
+# cadquery
+# trimesh
+# matplotlib
