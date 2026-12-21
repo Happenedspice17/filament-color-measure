@@ -1,6 +1,6 @@
 # Prompt del proyecto
 
-Versión limpia del encargo original de Charles: mismas partes, sin repeticiones y sin lo que se quitó (ver [Qué se quitó y por qué](#qué-se-quitó-y-por-qué)).
+Versión limpia del encargo original de Charles (21-dic-2026): mismas ideas, sin repeticiones y sin lo que se quitó (ver [Qué se quitó y por qué](#qué-se-quitó-y-por-qué)).
 
 ---
 
@@ -51,6 +51,12 @@ Todo se procesa en el dispositivo. Sin cuenta, sin servidores, sin telemetría.
 - La pieza: malla cerrada, base plana y sin voladizos.
 
 ---
+
+## Para IAs (eficiencia de tokens)
+- Que otra persona pueda pasarle el repo a una IA con instrucciones y la IA no tenga que leerlo todo:
+  - `AGENTS.md` de una página con comandos y reglas; `llms.txt` como índice; `MAPA.md` generado por script.
+  - Una versión de **un solo archivo** (`dist/filament-color-scanner.html`) para pegar como Artifact o descargar.
+  - Scripts con salida corta para medir, validar, convertir y comparar, en vez de ir paso por paso.
 
 ## Qué se quitó y por qué
 

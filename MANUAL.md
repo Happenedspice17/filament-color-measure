@@ -29,6 +29,8 @@ Guía paso a paso para quien **nunca ha usado GitHub**. No necesitas programar, 
 3. En el menú que se abre, toca **Download ZIP**.
 4. Se descarga un archivo llamado `filament-color-measure-main.zip` (normalmente en tu carpeta **Descargas**).
 
+> **Atajo de un solo archivo:** en la página del proyecto entra a la carpeta **`dist`**, toca `filament-color-scanner.html` y luego el botón de descarga (**Download raw file**). Ese archivo es la app completa: ábrelo con el navegador y listo, sin descomprimir nada. Funciona también en el teléfono si lo abres con Chrome o Safari.
+
 > **Atajo para el teléfono:** si el dueño del proyecto activó GitHub Pages, puedes usar la app directo en **https://happenedspice17.github.io/filament-color-measure/app/** sin descargar nada. Es la forma más fácil en el teléfono.
 
 ## 3. Descomprimir el ZIP
@@ -59,7 +61,7 @@ Un ZIP es una carpeta "empacada". Hay que sacarla antes de usarla.
 3. Si se abre en otro programa (por ejemplo un editor de texto): clic derecho → **Abrir con** → elige Chrome, Edge, Firefox o Safari.
 
 Importante:
-- **No muevas `index.html` solo.** Necesita junto a él los archivos `styles.css`, `color.js` y `app.js`. Si quieres llevar la app a otro lado, copia la carpeta `app` completa.
+- **No muevas `index.html` solo.** Necesita junto a él los archivos `styles.css`, `color.js` y `app.js`. Si quieres llevar la app a otro lado, copia la carpeta `app` completa, o usa `dist/filament-color-scanner.html`, que trae todo en un archivo.
 - Funciona **sin internet**.
 - Puedes agregar la página a tus favoritos para abrirla rápido.
 
@@ -88,7 +90,7 @@ Consejos:
 4. A la derecha ya aparece el color con su **HEX**, **RGB** y **CIELAB**.
 5. Toca **2 · Referencia blanca** y arrastra sobre la hoja blanca. Aparece un rectángulo azul punteado que dice *Referencia*. Debajo dirá *"Referencia marcada: la luz se corrige con ella."*
 6. En **Referencia**, elige lo que usaste: *Hoja blanca de impresora*, *Tarjeta gris 18 %* o *Pieza en PLA blanco*.
-7. Si quieres corregir una zona, vuelve a elegir el modo (1 o 2) y arrastra otra vez: la zona anterior se reemplaza.
+7. Si quieres corregir una zona, vuelve a elegir el modo (1 o 2): arrastra **dentro** del rectángulo para moverlo, o arrastra **fuera** de él para dibujar uno nuevo.
 
 ## 7. Qué hacer con los avisos
 Debajo del color pueden salir avisos. No impiden guardar, pero te dicen si conviene repetir la foto.

@@ -54,7 +54,7 @@ Viene con una **pieza patrón imprimible** (tablero con 8 lugares numerados y un
 ## Cómo usarlo en 5 pasos
 1. **Abre la app**: `app/index.html` con doble clic, o el enlace de GitHub Pages en el teléfono.
 2. **Toma o sube la foto**: botón **Tomar foto** (abre la cámara del teléfono) o **Subir foto**. Pon el filamento junto a una hoja blanca, con luz de día indirecta y sin flash.
-3. **Marca el filamento**: con el modo **1 · Filamento**, arrastra un rectángulo sobre una parte plana del filamento. Un toque marca un cuadro pequeño.
+3. **Marca el filamento**: con el modo **1 · Filamento**, arrastra un rectángulo sobre una parte plana del filamento. Un toque marca un cuadro pequeño; arrastra el cuadro para moverlo.
 4. **Marca la referencia**: cambia a **2 · Referencia blanca**, arrastra sobre la hoja blanca y elige el tipo en **Referencia** (hoja blanca, tarjeta gris 18 % o pieza en PLA blanco). Así se corrige el tono de la luz.
 5. **Guarda**: escribe un nombre (opcional) y toca **Guardar medición**. La tarjeta aparece en **Mis mediciones**; descárgala en JSON o CSV.
 
@@ -100,7 +100,9 @@ flowchart LR
 2. Descomprime el ZIP.
 3. Entra a la carpeta `app/` y abre `index.html` con doble clic (Chrome, Edge, Firefox o Safari).
 
-Deja juntos los cuatro archivos de `app/` (`index.html`, `styles.css`, `color.js`, `app.js`): la página los necesita a todos. En el teléfono es más fácil usar el enlace de [GitHub Pages](#publicar-gratis-en-github-pages). El [Manual](MANUAL.md) lo explica con más detalle para Windows, Mac y teléfono.
+**Más fácil: un solo archivo.** [`dist/filament-color-scanner.html`](dist/filament-color-scanner.html) es la app completa en un archivo (≈40 KB): descárgalo y ábrelo, en la computadora o en el teléfono. También se puede pegar tal cual como Claude Artifact.
+
+Si usas la carpeta `app/`, deja juntos sus cuatro archivos (`index.html`, `styles.css`, `color.js`, `app.js`): la página los necesita a todos. En el teléfono es más fácil usar el enlace de [GitHub Pages](#publicar-gratis-en-github-pages). El [Manual](MANUAL.md) lo explica con más detalle para Windows, Mac y teléfono.
 
 **Con git:**
 ```bash
@@ -208,10 +210,12 @@ La app no necesita nada de esto. `tools/fcs.py` es para quien quiera trabajar de
 
 | Comando | Qué hace |
 |---|---|
-| `python3 tools/fcs.py mide foto.jpg --zona X,Y,W,H [--ref X,Y,W,H] [--tipo papel\|gris18\|blanco_pla] [--nombre "PLA rojo"] [--anota mediciones.json]` | Mide una zona de una foto (píxeles de la foto original) y, con `--anota`, la agrega a un JSON. Necesita Pillow. |
+| `python3 tools/fcs.py mide foto.jpg --zona X,Y,W,H [--ref X,Y,W,H] [--tipo papel\|gris18\|blanco_pla] [--nombre "PLA rojo"] [--anota mediciones.json\|.csv] [--json]` | Mide una zona de una foto (píxeles de la foto original) y, con `--anota`, la agrega a un JSON o CSV. Necesita Pillow. |
 | `python3 tools/fcs.py valida archivo.json\|archivo.csv` | Revisa un JSON o CSV exportado (HEX válido, HEX = RGB, rangos, fecha). |
 | `python3 tools/fcs.py convierte entrada.json salida.csv` | Convierte JSON → CSV o CSV → JSON. |
 | `python3 tools/fcs.py resumen archivo.json` | Lista corta: fecha, HEX y nombre. |
+| `python3 tools/fcs.py compara archivo.json --hex #RRGGBB` | Las 5 mediciones más parecidas a un color (ΔE2000). |
+| `python3 tools/empaqueta.py` | Junta `app/` en `dist/filament-color-scanner.html` (un solo archivo). |
 | `python3 tools/fcs.py pieza` | Rehace los STL, STEP y PNG de la pieza patrón (necesita CadQuery). |
 | `python3 tools/fcs.py prueba` | Pruebas de color en Python y, si hay Node, también en JavaScript. |
 | `node tests/color.test.js` | Pruebas de la matemática de color de la app. |
@@ -278,8 +282,14 @@ filament-color-measure/
 │   ├── patron.py           fuente CAD paramétrica (CadQuery)
 │   ├── README.md           cómo imprimir y usar la pieza
 │   └── salida/             STL, STEP y PNG generados
-├── tools/fcs.py            línea de comandos: mide, valida, convierte, resumen, pieza, prueba
-├── tests/color.test.js     pruebas de color (node)
+├── dist/                   la app en un solo archivo HTML (generada)
+├── tools/
+│   ├── fcs.py              línea de comandos: mide, compara, valida, convierte, resumen, pieza, prueba
+│   ├── empaqueta.py        arma dist/ desde app/
+│   ├── foto_ejemplo.py     genera la foto de ejemplo
+│   └── mapa.py             genera MAPA.md
+├── tests/                  pruebas de color (node) y cruzadas app ↔ CLI
+├── ejemplos/               foto de ejemplo y sus mediciones (JSON y CSV)
 ├── docs/
 │   ├── assets/banner.svg   banner
 │   ├── capturas/           capturas de pantalla
@@ -287,6 +297,9 @@ filament-color-measure/
 │   └── PROMPT.md           prompt del proyecto
 ├── MANUAL.md               manual para principiantes
 ├── CONTRIBUTING.md         cómo contribuir
+├── AGENTS.md               instrucciones cortas para cualquier IA
+├── llms.txt                índice del repo para IAs
+├── MAPA.md                 mapa del repo (generado)
 ├── CLAUDE.md               reglas para Claude en este repo
 └── LICENSE                 MIT
 ```
@@ -294,7 +307,7 @@ filament-color-measure/
 ## Contribuir
 Reportes de errores, fotos de prueba y mejoras son bienvenidos. Lee [CONTRIBUTING.md](CONTRIBUTING.md): Issues con foto de ejemplo y navegador, PRs pequeños, sin dependencias, en español.
 
-**Para Claude y otras IAs:** lee [CLAUDE.md](CLAUDE.md) antes de cambiar algo.
+**Para Claude y otras IAs:** empieza por [AGENTS.md](AGENTS.md) (una página con comandos y reglas) y [MAPA.md](MAPA.md); así no hace falta leer todo el repo. [llms.txt](llms.txt) es el índice corto.
 
 ## Licencia
 [MIT](LICENSE) © 2026 Carlos Emiliano Escamilla Garibay (SPICESHY). Úsalo, cópialo y modifícalo libremente; solo conserva el aviso de licencia.
