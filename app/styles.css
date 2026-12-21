@@ -62,6 +62,7 @@ h2{font-size:20px;margin:0;display:flex;align-items:center;gap:10px}
 .lista-vacia{margin:12px auto}
 .coleccion.con-datos .lista-vacia{display:none}
 .pie{color:var(--mut);font-size:14px;padding-top:18px;padding-bottom:28px}.pie a{color:inherit}
+.toast[hidden]{display:none}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);box-shadow:0 6px 24px #0004;z-index:9}
 .toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:8px;min-height:36px;padding:0 10px;font:600 14px inherit;cursor:pointer}
 .copia{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:10;padding:16px}

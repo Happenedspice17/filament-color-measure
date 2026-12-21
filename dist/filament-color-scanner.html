@@ -72,6 +72,7 @@ h2{font-size:20px;margin:0;display:flex;align-items:center;gap:10px}
 .lista-vacia{margin:12px auto}
 .coleccion.con-datos .lista-vacia{display:none}
 .pie{color:var(--mut);font-size:14px;padding-top:18px;padding-bottom:28px}.pie a{color:inherit}
+.toast[hidden]{display:none}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);box-shadow:0 6px 24px #0004;z-index:9}
 .toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:8px;min-height:36px;padding:0 10px;font:600 14px inherit;cursor:pointer}
 .copia{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:10;padding:16px}
@@ -111,7 +112,7 @@ h2{font-size:20px;margin:0;display:flex;align-items:center;gap:10px}
           <span>Toma o sube una foto del filamento junto a una hoja blanca. Luego arrastra sobre el filamento para medirlo.</span>
         </div>
       </div>
-      <p id="ayuda" class="ayuda">Arrastra sobre la foto para marcar el filamento. Un toque marca un cuadro pequeño.</p>
+      <p id="ayuda" class="ayuda">Arrastra sobre la foto para marcar el filamento. Un toque marca un cuadro pequeño; arrastra el cuadro para moverlo.</p>
     </div>
 
     <aside class="panel" aria-live="polite">
@@ -449,19 +450,30 @@ h2{font-size:20px;margin:0;display:flex;align-items:center;gap:10px}
     const r = lienzo.getBoundingClientRect();
     return { x: (e.clientX - r.left) * (lienzo.width / r.width), y: (e.clientY - r.top) * (lienzo.height / r.height) };
   };
+  const dentro = (p, z) => z && p.x >= z.x && p.x <= z.x + z.w && p.y >= z.y && p.y <= z.y + z.h;
   lienzo.addEventListener("pointerdown", (e) => {
     if (!foto) return;
     lienzo.setPointerCapture(e.pointerId);
-    arrastre = { a: aFoto(e), b: aFoto(e) };
+    const p = aFoto(e);
+    // dentro de la zona actual: se mueve; fuera: se dibuja una nueva
+    arrastre = dentro(p, zonas[modo]) ? { mover: true, a: p, z0: { ...zonas[modo] } } : { a: p, b: p };
   });
   lienzo.addEventListener("pointermove", (e) => {
     if (!arrastre) return;
-    arrastre.b = aFoto(e);
-    zonas[modo] = rect(arrastre.a, arrastre.b);
+    const p = aFoto(e);
+    if (arrastre.mover) {
+      const z = arrastre.z0;
+      zonas[modo] = limita({ x: Math.min(lienzo.width - z.w, z.x + p.x - arrastre.a.x), y: Math.min(lienzo.height - z.h, z.y + p.y - arrastre.a.y), w: z.w, h: z.h });
+      arrastre.movido = true;
+    } else {
+      arrastre.b = p;
+      zonas[modo] = rect(arrastre.a, arrastre.b);
+    }
     dibuja();
   });
   const suelta = () => {
     if (!arrastre) return;
+    if (arrastre.mover) { arrastre = null; dibuja(); recalcula(); return; }
     let z = rect(arrastre.a, arrastre.b);
     if (z.w < 8 || z.h < 8) { // un toque: cuadro de 6 % del lado menor
       const s = Math.max(12, Math.round(Math.min(lienzo.width, lienzo.height) * 0.06));

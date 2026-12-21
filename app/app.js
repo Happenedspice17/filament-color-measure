@@ -83,19 +83,30 @@
     const r = lienzo.getBoundingClientRect();
     return { x: (e.clientX - r.left) * (lienzo.width / r.width), y: (e.clientY - r.top) * (lienzo.height / r.height) };
   };
+  const dentro = (p, z) => z && p.x >= z.x && p.x <= z.x + z.w && p.y >= z.y && p.y <= z.y + z.h;
   lienzo.addEventListener("pointerdown", (e) => {
     if (!foto) return;
     lienzo.setPointerCapture(e.pointerId);
-    arrastre = { a: aFoto(e), b: aFoto(e) };
+    const p = aFoto(e);
+    // dentro de la zona actual: se mueve; fuera: se dibuja una nueva
+    arrastre = dentro(p, zonas[modo]) ? { mover: true, a: p, z0: { ...zonas[modo] } } : { a: p, b: p };
   });
   lienzo.addEventListener("pointermove", (e) => {
     if (!arrastre) return;
-    arrastre.b = aFoto(e);
-    zonas[modo] = rect(arrastre.a, arrastre.b);
+    const p = aFoto(e);
+    if (arrastre.mover) {
+      const z = arrastre.z0;
+      zonas[modo] = limita({ x: Math.min(lienzo.width - z.w, z.x + p.x - arrastre.a.x), y: Math.min(lienzo.height - z.h, z.y + p.y - arrastre.a.y), w: z.w, h: z.h });
+      arrastre.movido = true;
+    } else {
+      arrastre.b = p;
+      zonas[modo] = rect(arrastre.a, arrastre.b);
+    }
     dibuja();
   });
   const suelta = () => {
     if (!arrastre) return;
+    if (arrastre.mover) { arrastre = null; dibuja(); recalcula(); return; }
     let z = rect(arrastre.a, arrastre.b);
     if (z.w < 8 || z.h < 8) { // un toque: cuadro de 6 % del lado menor
       const s = Math.max(12, Math.round(Math.min(lienzo.width, lienzo.height) * 0.06));
