@@ -5,7 +5,7 @@ Claude: lee esto antes de explorar; detalle de una carpeta con `python3 tools/ma
 
 | Carpeta | Archivos | Qué hay |
 |---|--:|---|
-| `./` | 37 | raíz: AGENTS.md, CLAUDE.md, CONTRIBUTING.md, MANUAL.md, README.md |
+| `./` | 38 | raíz: AGENTS.md, CLAUDE.md, CONTRIBUTING.md, MANUAL.md, README.md |
 | `.github/` | 1 |  |
 | `.github/workflows/` | 1 | ci.yml |
 | [app/](app/README.md) | 5 | La app (abre index.html): color.js tiene el método de color, app.js la interfaz y styles.css los estilos. |

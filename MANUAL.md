@@ -31,7 +31,7 @@ Guía paso a paso para quien **nunca ha usado GitHub**. No necesitas programar, 
 
 > **Atajo de un solo archivo:** en la página del proyecto entra a la carpeta **`dist`**, toca `filament-color-scanner.html` y luego el botón de descarga (**Download raw file**). Ese archivo es la app completa: ábrelo con el navegador y listo, sin descomprimir nada. Funciona también en el teléfono si lo abres con Chrome o Safari.
 
-> **Atajo para el teléfono:** si el dueño del proyecto activó GitHub Pages, puedes usar la app directo en **https://happenedspice17.github.io/filament-color-measure/app/** sin descargar nada. Es la forma más fácil en el teléfono.
+> **Atajo para el teléfono:** si el dueño del proyecto activó GitHub Pages, puedes usar la app directo en **https://happenedspice17.github.io/filament-color-measure/** sin descargar nada. Es la forma más fácil en el teléfono.
 
 ## 3. Descomprimir el ZIP
 Un ZIP es una carpeta "empacada". Hay que sacarla antes de usarla.

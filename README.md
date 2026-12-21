@@ -201,7 +201,7 @@ Con el repo público, GitHub puede servir la app como página web gratis. Resume
 
 1. **Settings** → **Pages**.
 2. **Source**: *Deploy from a branch*. **Branch**: `main`, carpeta `/ (root)`. **Save**.
-3. Espera uno o dos minutos y abre **https://happenedspice17.github.io/filament-color-measure/app/** (con `/app/` al final).
+3. Espera uno o dos minutos y abre **https://happenedspice17.github.io/filament-color-measure/** (con `/app/` al final).
 
 Otra opción es publicar solo la carpeta `app/` con una GitHub Action. Pasos completos y notas en [docs/GITHUB_PAGES.md](docs/GITHUB_PAGES.md). **No se activa solo**: alguien con permisos tiene que hacerlo.
 
