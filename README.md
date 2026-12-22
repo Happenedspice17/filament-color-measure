@@ -6,6 +6,7 @@
 
 ### Mide el color de tus filamentos de impresión 3D con una foto del teléfono. Gratis, sin cuenta y sin subir nada.
 
+![CI](https://github.com/Happenedspice17/filament-color-measure/actions/workflows/ci.yml/badge.svg)
 ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-ff4f00?style=for-the-badge)
 ![Sin dependencias](https://img.shields.io/badge/dependencias-ninguna-2ea44f?style=for-the-badge)
 ![Funciona sin internet](https://img.shields.io/badge/funciona-sin_internet-0ea5e9?style=for-the-badge)
@@ -52,7 +53,7 @@ Viene con una **pieza patrón imprimible** (tablero con 8 lugares numerados y un
 > No sustituye a un espectrofotómetro. Da una **estimación** buena para comparar y catalogar; mira [Qué tan exacto es](#qué-tan-exacto-es).
 
 ## Cómo usarlo en 5 pasos
-1. **Abre la app**: `app/index.html` con doble clic, o el enlace de GitHub Pages en el teléfono.
+1. **Abre la app**: `app/index.html` (o `dist/filament-color-scanner.html`) con doble clic; si el repo tiene GitHub Pages activo, también su enlace en el teléfono.
 2. **Toma o sube la foto**: botón **Tomar foto** (abre la cámara del teléfono) o **Subir foto**. Pon el filamento junto a una hoja blanca, con luz de día indirecta y sin flash.
 3. **Marca el filamento**: con el modo **1 · Filamento**, arrastra un rectángulo sobre una parte plana del filamento. Un toque marca un cuadro pequeño; arrastra el cuadro para moverlo.
 4. **Marca la referencia**: cambia a **2 · Referencia blanca**, arrastra sobre la hoja blanca y elige el tipo en **Referencia** (hoja blanca, tarjeta gris 18 % o pieza en PLA blanco). Así se corrige el tono de la luz.
@@ -201,9 +202,9 @@ Con el repo público, GitHub puede servir la app como página web gratis. Resume
 
 1. **Settings** → **Pages**.
 2. **Source**: *Deploy from a branch*. **Branch**: `main`, carpeta `/ (root)`. **Save**.
-3. Espera uno o dos minutos y abre **https://happenedspice17.github.io/filament-color-measure/** (con `/app/` al final).
+3. Espera uno o dos minutos y abre **https://happenedspice17.github.io/filament-color-measure/**: el `index.html` de la raíz manda directo a la app (`/app/`).
 
-Otra opción es publicar solo la carpeta `app/` con una GitHub Action. Pasos completos y notas en [docs/GITHUB_PAGES.md](docs/GITHUB_PAGES.md). **No se activa solo**: alguien con permisos tiene que hacerlo.
+Pasos completos y notas en [docs/GITHUB_PAGES.md](docs/GITHUB_PAGES.md). **No se activa solo**: alguien con permisos tiene que hacerlo.
 
 ## Datos y scripts
 La app no necesita nada de esto. `tools/fcs.py` es para quien quiera trabajar desde la terminal con el mismo método de color que la app.
@@ -219,6 +220,8 @@ La app no necesita nada de esto. `tools/fcs.py` es para quien quiera trabajar de
 | `python3 tools/fcs.py pieza` | Rehace los STL, STEP y PNG de la pieza patrón (necesita CadQuery). |
 | `python3 tools/fcs.py prueba` | Pruebas de color en Python y, si hay Node, también en JavaScript. |
 | `node tests/color.test.js` | Pruebas de la matemática de color de la app. |
+| `python3 tests/cruzado.py` | Comprueba que app y CLI dan el mismo HEX, Lab y CSV (Node + Pillow). |
+| `python3 tools/mapa.py [carpeta\|archivo]` | Regenera `MAPA.md`, o da el detalle de una carpeta o el índice de un archivo. |
 
 ```bash
 python3 -m pip install pillow                      # solo para "mide"
@@ -287,7 +290,7 @@ filament-color-measure/
 │   ├── fcs.py              línea de comandos: mide, compara, valida, convierte, resumen, pieza, prueba
 │   ├── empaqueta.py        arma dist/ desde app/
 │   ├── foto_ejemplo.py     genera la foto de ejemplo
-│   └── mapa.py             genera MAPA.md
+│   └── mapa.py             MAPA.md y búsquedas cortas (def, usa)
 ├── tests/                  pruebas de color (node) y cruzadas app ↔ CLI
 ├── ejemplos/               foto de ejemplo y sus mediciones (JSON y CSV)
 ├── docs/
@@ -295,6 +298,9 @@ filament-color-measure/
 │   ├── capturas/           capturas de pantalla
 │   ├── GITHUB_PAGES.md     publicar gratis
 │   └── PROMPT.md           prompt del proyecto
+├── index.html              manda a app/ (para GitHub Pages)
+├── requirements.txt        Pillow para la CLI (CadQuery opcional)
+├── .github/workflows/ci.yml  pruebas en cada push
 ├── MANUAL.md               manual para principiantes
 ├── CONTRIBUTING.md         cómo contribuir
 ├── AGENTS.md               instrucciones cortas para cualquier IA

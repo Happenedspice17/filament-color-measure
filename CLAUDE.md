@@ -3,7 +3,7 @@
 Herramienta open source (MIT) para medir el color de filamentos 3D con una foto. Repo **público**: https://github.com/Happenedspice17/filament-color-measure. Dueño: Charles (SPICESHY). Todo en español de México, sencillo.
 
 ## Primero
-Lee `AGENTS.md` (comandos y reglas en una página) y `MAPA.md`. No repitas aquí lo que ya dice AGENTS.md.
+Lee `AGENTS.md` (comandos y reglas en una página) y `MAPA.md` antes de explorar. No repitas aquí lo que ya dice AGENTS.md.
 
 ## Reglas de la app
 - La app es la carpeta `app/` **sin dependencias**: HTML, CSS y JS vanilla, sin npm, CDN ni librerías.
@@ -25,5 +25,15 @@ Lee `AGENTS.md` (comandos y reglas en una página) y `MAPA.md`. No repitas aquí
 ## Repo
 - `dist/filament-color-scanner.html` se genera con `python3 tools/empaqueta.py`; el CI falla si no está al día.
 
-## PRs
-Rama → PR → **merge tú** (Charles no revisa GitHub). Un PR por cambio, con pruebas pasando y descripción de qué cambió y cómo se probó.
+## Trabajo completo
+Charles no revisa GitHub: lo que entregues es lo que queda. Por eso:
+- **Termina, no te detengas en el primer paso.** Una tarea acaba cuando el resultado existe y lo verificaste: corre el script, la prueba, el render o el export, lee la salida y arregla lo que falle antes de reportar.
+- **Si algo falla, busca otra vía** (otro comando, otro script, otra fuente) antes de decir que no se puede. Di qué probaste.
+- **Decide tú lo reversible** (nombres, carpetas, formato, el valor por defecto razonable) y di en una línea qué elegiste. Pregunta solo lo que cuesta dinero, se publica o no se puede deshacer.
+- **PRs:** rama → commit → PR → espera los checks → si están verdes, haz merge tú (squash) y borra la rama. Si un check falla, arréglalo en la misma rama; no lo desactives.
+- **Deja el repo mejor que como lo encontraste:** si falta una ruta, un script o una regla, o una está mal, arréglala en el mismo PR (tabla de `AGENTS.md`, `tools/README.md`, `MAPA.md`).
+- **Cierra con el siguiente paso:** al reportar, di qué sigue; si es reversible y está dentro del repo, hazlo.
+- Un PR por cambio, con descripción de qué cambió y cómo se probó.
+
+## Verificar antes del PR
+`node tests/color.test.js` · `python3 tools/fcs.py prueba` · `python3 tests/cruzado.py` · `python3 tools/empaqueta.py --revisa` (lo mismo que corre el CI) · `python3 tools/mapa.py` si moviste archivos.

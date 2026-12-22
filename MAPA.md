@@ -1,7 +1,7 @@
 # Mapa del repo
 
 Generado por `python3 tools/mapa.py`. No editar a mano.
-Claude: lee esto antes de explorar; detalle de una carpeta con `python3 tools/mapa.py <carpeta>`.
+Claude: lee esto antes de explorar. Carpeta: `mapa.py <carpeta>` · archivo: `mapa.py <archivo>` · `mapa.py def <nombre>` · `mapa.py usa <texto>`.
 
 | Carpeta | Archivos | Qué hay |
 |---|--:|---|
