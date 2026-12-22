@@ -33,6 +33,7 @@ Charles no revisa GitHub: lo que entregues es lo que queda. Por eso:
 - **PRs:** rama → commit → PR → espera los checks → si están verdes, haz merge tú (squash) y borra la rama. Si un check falla, arréglalo en la misma rama; no lo desactives.
 - **Deja el repo mejor que como lo encontraste:** si falta una ruta, un script o una regla, o una está mal, arréglala en el mismo PR (tabla de `AGENTS.md`, `tools/README.md`, `MAPA.md`).
 - **Cierra con el siguiente paso:** al reportar, di qué sigue; si es reversible y está dentro del repo, hazlo.
+- **Artifacts solo si hacen falta:** Charles decide qué se vuelve artifact. Si no lo pidió, entrega en lo que gaste menos tokens y se lea muy fácil para alguien visual (texto corto, o un PDF en LaTeX con buen estilo). Cuando sí haya artifact, página, widget o visor, que se vea pulido: iPhone primero, luego compu.
 - Un PR por cambio, con descripción de qué cambió y cómo se probó.
 
 ## Verificar antes del PR
