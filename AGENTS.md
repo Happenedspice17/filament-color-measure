@@ -3,7 +3,7 @@
 Filament Color Scanner: mide el color de filamento 3D con una foto. HTML/CSS/JS sin dependencias + CLI en Python. Español de México.
 
 ## Lee solo esto primero
-- `MAPA.md`: una línea por carpeta. Detalle: `python3 tools/mapa.py <carpeta>`. No recorras el repo con find/ls.
+- `MAPA.md`: una línea por carpeta. Detalle: `python3 tools/mapa.py <carpeta>`; índice de un archivo con líneas: `mapa.py <archivo>` (lee solo ese rango); `mapa.py def <nombre>` · `mapa.py usa <texto>`. No recorras el repo con find/ls.
 - No abras `pieza/salida/*.stl|.step`, `dist/`, `ejemplos/*.jpg` ni `docs/assets/`: son generados o binarios.
 - Método de color: `app/color.js` (≈200 líneas). Interfaz: `app/app.js`. La CLI `tools/fcs.py` replica `color.js`.
 
